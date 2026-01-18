@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import 'core/router/app_router.dart';
 import 'features/auth/domain/auth_controller.dart';
 
@@ -21,10 +22,7 @@ class MainApp extends StatelessWidget {
 
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      home: AppRouter.getInitialPage(
-        isLoggedIn: auth.isLoggedIn,
-        role: auth.role,
-      ),
+      home: AppRouter.getInitialPage(isLoggedIn: auth.isLoggedIn),
     );
   }
 }

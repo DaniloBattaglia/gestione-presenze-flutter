@@ -1,0 +1,49 @@
+{
+    "anno": 2026,
+    "mese": "Gennaio",
+    "giorniNelMese": 31,
+    "persone": [
+        {
+            "id": 1,
+            "nome": "Mario Rossi",
+            "ruolo": "dipendente",
+            "presenze": {
+                "1": "presente",
+                "2": "presente",
+                "3": "assente",
+                "4": "giustificato"
+            }
+        },
+        {
+            "id": 2,
+            "nome": "Anna Bianchi",
+            "ruolo": "dipendente",
+            "presenze": {
+                "1": "presente",
+                "2": "presente",
+                "3": "presente"
+            }
+        },
+        {
+            "id": 3,
+            "nome": "Mario Valori",
+            "ruolo": "dipendente",
+            "presenze": {
+                "1": "presente",
+                "2": "presente",
+                "3": "assente",
+                "4": "giustificato"
+            }
+        },
+        {
+            "id": 4,
+            "nome": "Danilo Battaglia",
+            "ruolo": "dipendente",
+            "presenze": {
+                "1": "presente",
+                "2": "presente",
+                "3": "presente"
+            }
+        }
+    ]
+}

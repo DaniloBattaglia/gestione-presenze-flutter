@@ -1,7 +1,6 @@
+import 'package:applicazione_flutter/features/auth/domain/auth_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../domain/auth_controller.dart';
-import '../../../models/user_role.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -11,31 +10,27 @@ class LoginPage extends StatefulWidget {
 }
 
 class _LoginPageState extends State<LoginPage> {
-  final TextEditingController emailController = TextEditingController();
+  final TextEditingController usernameController = TextEditingController();
   final TextEditingController passwordController = TextEditingController();
 
   bool isLoading = false;
   String? errorMessage;
 
-  void onLoginPressed() async {
+  Future<void> onLoginPressed() async {
     setState(() {
       isLoading = true;
       errorMessage = null;
     });
 
-    // ⏳ Simulazione chiamata backend
-    await Future.delayed(const Duration(seconds: 2));
+    final success = await context.read<AuthController>().login(
+      usernameController.text,
+      passwordController.text,
+    );
 
-    final email = emailController.text;
-    final password = passwordController.text;
-
-    if (email == 'test@test.it' && password == '1234') {
-      // 🔔 Aggiorna lo stato globale di autenticazione
-      context.read<AuthController>().loginAs(UserRole.dipendente);
-    } else {
+    if (!success) {
       setState(() {
-        isLoading = false;
         errorMessage = 'Credenziali non valide';
+        isLoading = false;
       });
     }
   }
@@ -53,9 +48,8 @@ class _LoginPageState extends State<LoginPage> {
               const SizedBox(height: 24),
 
               TextField(
-                controller: emailController,
-                keyboardType: TextInputType.emailAddress,
-                decoration: const InputDecoration(labelText: 'Email'),
+                controller: usernameController,
+                decoration: const InputDecoration(labelText: 'Username'),
               ),
               const SizedBox(height: 16),
 
@@ -67,22 +61,14 @@ class _LoginPageState extends State<LoginPage> {
               const SizedBox(height: 24),
 
               if (errorMessage != null)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: Text(
-                    errorMessage!,
-                    style: const TextStyle(color: Colors.red),
-                  ),
-                ),
+                Text(errorMessage!, style: const TextStyle(color: Colors.red)),
+
+              const SizedBox(height: 12),
 
               ElevatedButton(
                 onPressed: isLoading ? null : onLoginPressed,
                 child: isLoading
-                    ? const SizedBox(
-                        height: 20,
-                        width: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
+                    ? const CircularProgressIndicator()
                     : const Text('Accedi'),
               ),
             ],
