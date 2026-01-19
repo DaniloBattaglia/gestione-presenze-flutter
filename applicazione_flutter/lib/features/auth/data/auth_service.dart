@@ -15,7 +15,7 @@ class AuthService {
     );
 
     if (response.statusCode != 200) {
-      throw Exception(response.body);
+      throw Exception('Login failed');
     }
 
     return jsonDecode(response.body);

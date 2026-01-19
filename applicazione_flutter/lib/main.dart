@@ -21,7 +21,9 @@ class MainApp extends StatelessWidget {
     final auth = context.watch<AuthController>();
 
     return MaterialApp(
+      title: 'Sistema Presenze',
       debugShowCheckedModeBanner: false,
+      theme: ThemeData(useMaterial3: true, colorSchemeSeed: Colors.blue),
       home: AppRouter.getInitialPage(isLoggedIn: auth.isLoggedIn),
     );
   }

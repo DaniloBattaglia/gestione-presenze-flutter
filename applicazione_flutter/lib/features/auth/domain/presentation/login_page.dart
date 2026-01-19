@@ -10,69 +10,76 @@ class LoginPage extends StatefulWidget {
 }
 
 class _LoginPageState extends State<LoginPage> {
-  final TextEditingController usernameController = TextEditingController();
-  final TextEditingController passwordController = TextEditingController();
+  final TextEditingController _userCtrl = TextEditingController();
+  final TextEditingController _passCtrl = TextEditingController();
 
-  bool isLoading = false;
-  String? errorMessage;
+  bool _isLoading = false;
 
-  Future<void> onLoginPressed() async {
-    setState(() {
-      isLoading = true;
-      errorMessage = null;
-    });
+  Future<void> _handleLogin() async {
+    setState(() => _isLoading = true);
 
     final success = await context.read<AuthController>().login(
-      usernameController.text,
-      passwordController.text,
+      _userCtrl.text,
+      _passCtrl.text,
     );
 
-    if (!success) {
-      setState(() {
-        errorMessage = 'Credenziali non valide';
-        isLoading = false;
-      });
+    setState(() => _isLoading = false);
+
+    if (success) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Login effettuato!"),
+          backgroundColor: Colors.green,
+        ),
+      );
+      // La navigazione NON serve:
+      // il router reagisce automaticamente a isLoggedIn = true
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Credenziali errate o server offline"),
+          backgroundColor: Colors.red,
+        ),
+      );
     }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Text('Login', style: TextStyle(fontSize: 28)),
-              const SizedBox(height: 24),
-
-              TextField(
-                controller: usernameController,
-                decoration: const InputDecoration(labelText: 'Username'),
+      appBar: AppBar(title: const Text("Accesso Sistema Presenze")),
+      body: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            TextField(
+              controller: _userCtrl,
+              decoration: const InputDecoration(
+                labelText: "Username",
+                border: OutlineInputBorder(),
               ),
-              const SizedBox(height: 16),
-
-              TextField(
-                controller: passwordController,
-                obscureText: true,
-                decoration: const InputDecoration(labelText: 'Password'),
+            ),
+            const SizedBox(height: 15),
+            TextField(
+              controller: _passCtrl,
+              obscureText: true,
+              decoration: const InputDecoration(
+                labelText: "Password",
+                border: OutlineInputBorder(),
               ),
-              const SizedBox(height: 24),
-
-              if (errorMessage != null)
-                Text(errorMessage!, style: const TextStyle(color: Colors.red)),
-
-              const SizedBox(height: 12),
-
-              ElevatedButton(
-                onPressed: isLoading ? null : onLoginPressed,
-                child: isLoading
-                    ? const CircularProgressIndicator()
-                    : const Text('Accedi'),
-              ),
-            ],
-          ),
+            ),
+            const SizedBox(height: 25),
+            _isLoading
+                ? const CircularProgressIndicator()
+                : ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      minimumSize: const Size(double.infinity, 50),
+                    ),
+                    onPressed: _handleLogin,
+                    child: const Text("ACCEDI"),
+                  ),
+          ],
         ),
       ),
     );

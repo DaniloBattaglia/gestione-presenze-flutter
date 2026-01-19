@@ -1,18 +1,33 @@
 import 'package:flutter/material.dart';
 
-enum StatoPresenza { presente, assente, giustificato, vuoto }
+enum StatoPresenza { vuoto, presente, assente, giustificato }
 
 class PresenzaCella extends StatefulWidget {
   final bool editable;
+  final String? statoIniziale;
 
-  const PresenzaCella({super.key, required this.editable});
+  const PresenzaCella({super.key, required this.editable, this.statoIniziale});
 
   @override
   State<PresenzaCella> createState() => _PresenzaCellaState();
 }
 
 class _PresenzaCellaState extends State<PresenzaCella> {
-  StatoPresenza stato = StatoPresenza.vuoto;
+  late StatoPresenza stato;
+
+  @override
+  void initState() {
+    super.initState();
+
+    stato = StatoPresenza.vuoto;
+
+    if (widget.statoIniziale != null) {
+      stato = StatoPresenza.values.firstWhere(
+        (e) => e.name == widget.statoIniziale,
+        orElse: () => StatoPresenza.vuoto,
+      );
+    }
+  }
 
   void _cambiaStato() {
     if (!widget.editable) return;
