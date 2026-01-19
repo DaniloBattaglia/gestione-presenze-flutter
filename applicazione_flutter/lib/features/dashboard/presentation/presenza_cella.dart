@@ -6,7 +6,15 @@ class PresenzaCella extends StatefulWidget {
   final bool editable;
   final String? statoIniziale;
 
-  const PresenzaCella({super.key, required this.editable, this.statoIniziale});
+  /// 🔹 Callback opzionale verso il padre
+  final void Function(StatoPresenza nuovoStato)? onChanged;
+
+  const PresenzaCella({
+    super.key,
+    required this.editable,
+    this.statoIniziale,
+    this.onChanged,
+  });
 
   @override
   State<PresenzaCella> createState() => _PresenzaCellaState();
@@ -36,6 +44,9 @@ class _PresenzaCellaState extends State<PresenzaCella> {
       stato =
           StatoPresenza.values[(stato.index + 1) % StatoPresenza.values.length];
     });
+
+    // 🔹 Notifica il padre (se presente)
+    widget.onChanged?.call(stato);
   }
 
   @override

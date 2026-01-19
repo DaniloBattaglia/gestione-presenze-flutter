@@ -1,8 +1,10 @@
-import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
+import 'package:applicazione_flutter/features/persona/data/persone_service.dart';
+import 'package:applicazione_flutter/features/persona/presentation/aggiungi_persona_dialog.dart';
+import '../../auth/domain/auth_controller.dart';
+import '../../auth/data/presenze_service.dart';
 import 'presenza_cella.dart';
-import 'dart:html' as html;
 
 class RegistroGlobale extends StatefulWidget {
   const RegistroGlobale({super.key});
@@ -12,52 +14,63 @@ class RegistroGlobale extends StatefulWidget {
 }
 
 class _RegistroGlobaleState extends State<RegistroGlobale> {
-  Map<String, dynamic>? data;
+  List<Map<String, dynamic>> persone = [];
+  bool isLoading = true;
+
+  final int giorniNelMese = 31;
 
   @override
   void initState() {
     super.initState();
-    _loadJson();
+    _caricaPersone();
   }
 
-  Future<void> _loadJson() async {
+  Future<void> _caricaPersone() async {
+    final auth = context.read<AuthController>();
+
     try {
-      final jsonString = await rootBundle.loadString(
-        'assets/mock/presenze.json',
-      );
+      final result = await PersoneService.getPersone(auth.token!);
 
       setState(() {
-        data = jsonDecode(jsonString);
+        persone = result;
+        isLoading = false;
       });
     } catch (e) {
       setState(() {
-        data = {};
+        persone = [];
+        isLoading = false;
       });
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    if (data == null) {
+    final auth = context.watch<AuthController>();
+
+    if (isLoading) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
-    }
-
-    final List persone = data?['persone'] ?? [];
-    final int giorniNelMese = data?['giorniNelMese'] ?? 0;
-
-    void scaricaExcel() {
-      const url = 'http://localhost:8080/api/presenze/export/excel';
-      html.window.open(url, '_blanck');
     }
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('Registro Presenze - ${data!['mese']} ${data!['anno']}'),
+        title: const Text('Registro Presenze'),
         actions: [
           IconButton(
-            tooltip: "Scarica EXCEL",
+            tooltip: 'Aggiungi persona',
+            icon: const Icon(Icons.person_add),
+            onPressed: _aggiungiPersona,
+          ),
+          IconButton(
+            tooltip: 'Scarica Excel',
             icon: const Icon(Icons.download),
-            onPressed: scaricaExcel,
+            onPressed: auth.token == null
+                ? null
+                : () => PresenzeService.scaricaExcel(auth.token!),
+          ),
+          IconButton(
+            tooltip: 'Logout',
+            icon: const Icon(Icons.logout),
+            onPressed: auth.logout,
           ),
         ],
       ),
@@ -66,7 +79,7 @@ class _RegistroGlobaleState extends State<RegistroGlobale> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // 🔹 HEADER GIORNI
+            // HEADER GIORNI
             Row(
               children: [
                 const SizedBox(width: 160),
@@ -75,34 +88,57 @@ class _RegistroGlobaleState extends State<RegistroGlobale> {
             ),
             const Divider(height: 1),
 
-            // 🔹 RIGHE PERSONE
-            for (final persona in persone)
+            // RIGHE PERSONE
+            for (int p = 0; p < persone.length; p++)
               Row(
                 children: [
-                  // Nome
                   SizedBox(
                     width: 160,
                     child: Padding(
                       padding: const EdgeInsets.all(8),
                       child: Text(
-                        persona['nome'],
+                        persone[p]['nome'],
                         style: const TextStyle(fontWeight: FontWeight.bold),
                       ),
                     ),
                   ),
-
-                  // Celle giorni
-                  for (int i = 1; i <= giorniNelMese; i++)
-                    PresenzaCella(
-                      editable: true,
-                      statoIniziale: persona['presenze']?[i.toString()],
-                    ),
+                  for (int g = 1; g <= giorniNelMese; g++)
+                    PresenzaCella(editable: true, statoIniziale: null),
                 ],
               ),
           ],
         ),
       ),
     );
+  }
+
+  // 🔹 AGGIUNTA PERSONA → BACKEND
+  Future<void> _aggiungiPersona() async {
+    final auth = context.read<AuthController>();
+
+    final result = await showDialog(
+      context: context,
+      builder: (_) => const AggiungiPersonaDialog(),
+    );
+
+    if (result != null) {
+      try {
+        await PersoneService.creaPersona(
+          token: auth.token!,
+          nome: result['nome'],
+          ruolo: result['ruolo'],
+        );
+
+        await _caricaPersone(); // ricarica dal backend
+      } catch (e) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Errore creazione persona'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    }
   }
 }
 

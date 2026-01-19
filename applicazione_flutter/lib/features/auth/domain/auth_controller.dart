@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../data/auth_service.dart';
+import '../../auth/data/auth_service.dart';
 
 class AuthController extends ChangeNotifier {
   bool _isLoggedIn = false;
@@ -10,12 +10,13 @@ class AuthController extends ChangeNotifier {
 
   Future<bool> login(String username, String password) async {
     try {
-      final response = await AuthService.login(username, password);
-      _token = response['token'];
+      _token = await AuthService.login(username, password);
       _isLoggedIn = true;
       notifyListeners();
       return true;
     } catch (_) {
+      _isLoggedIn = false;
+      _token = null;
       return false;
     }
   }
